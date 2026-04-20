@@ -108,3 +108,56 @@ export interface EmergencyAction {
   urgency: 'immediate' | 'soon' | 'when-possible';
   contacts?: { name: string; phone?: string; url?: string }[];
 }
+
+// Local government/community sites discovered via Google Places API
+export interface LocalSite {
+  id: string;
+  name: string;
+  domain: string;
+  category: string;
+  description: string;
+  zip_prefix: string;
+  address: string | null;
+  phone: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  verified: boolean;
+}
+
+// Geographic area for a 3-digit zip prefix
+export interface GeoArea {
+  zip_prefix: string;
+  city: string | null;
+  state_code: string | null;
+  state_name: string | null;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+// User profile returned from GET /api/v1/user/profile
+export interface UserProfile {
+  id: string;
+  email: string;
+  display_name: string | null;
+  zip_code: string | null;
+  font_size_preference: number;
+  created_at: string;
+}
+
+// Threat check statistics for a user
+export interface UserStats {
+  total: number;
+  safe: number;
+  caution: number;
+  danger: number;
+  threatsCaught: number;
+}
+
+// Single threat check row from history
+export interface ThreatCheck {
+  id: string;
+  content_type: ContentType;
+  threat_level: ThreatLevel;
+  summary: string;
+  created_at: string;
+}

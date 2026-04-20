@@ -9,6 +9,7 @@ declare global {
     interface Request {
       userId?: string;
       userEmail?: string;
+      userDisplayName?: string;
     }
   }
 }
@@ -51,6 +52,7 @@ async function syncUser(req: Request) {
     );
 
     req.userEmail = email;
+    req.userDisplayName = displayName || undefined;
 
     // Send welcome email (fire-and-forget)
     if (email) {
@@ -59,10 +61,11 @@ async function syncUser(req: Request) {
       });
     }
   } else {
-    // User already exists, grab email for request context
-    const userResult = await query('SELECT email FROM users WHERE id = $1', [userId]);
+    // User already exists, grab email and display_name for request context
+    const userResult = await query('SELECT email, display_name FROM users WHERE id = $1', [userId]);
     if (userResult.rows.length > 0) {
       req.userEmail = userResult.rows[0].email;
+      req.userDisplayName = userResult.rows[0].display_name || undefined;
     }
   }
 }
