@@ -39,25 +39,25 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="check-text"
+        name="alerts"
         options={{
-          title: 'Text',
+          title: 'Alerts',
           tabBarIcon: ({ focused }) => (
-            <TabIcon name="chatbubble-outline" color={focused ? '#1565C0' : '#FFFFFF'} focused={focused} />
+            <TabIcon name="alert-circle" color={focused ? '#E65100' : '#FFFFFF'} focused={focused} />
           ),
-          tabBarLabel: 'Text',
-          tabBarAccessibilityLabel: 'Check a text message',
+          tabBarLabel: 'Alerts',
+          tabBarAccessibilityLabel: 'Scam and fraud alerts',
         }}
       />
       <Tabs.Screen
-        name="check-email"
+        name="check"
         options={{
-          title: 'Email',
+          title: 'Check',
           tabBarIcon: ({ focused }) => (
-            <TabIcon name="mail-outline" color={focused ? '#1565C0' : '#FFFFFF'} focused={focused} />
+            <TabIcon name="search" color={focused ? '#1565C0' : '#FFFFFF'} focused={focused} />
           ),
-          tabBarLabel: 'Email',
-          tabBarAccessibilityLabel: 'Check an email',
+          tabBarLabel: 'Check',
+          tabBarAccessibilityLabel: 'Check emails, texts, links, and phone numbers',
         }}
       />
       <Tabs.Screen
@@ -82,10 +82,12 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: 'App settings',
         }}
       />
-      <Tabs.Screen
-        name="check-results"
-        options={{ href: null }}
-      />
+      {/* Hidden routes — accessible via push navigation from Check hub */}
+      <Tabs.Screen name="check-email" options={{ href: null }} />
+      <Tabs.Screen name="check-text" options={{ href: null }} />
+      <Tabs.Screen name="check-url" options={{ href: null }} />
+      <Tabs.Screen name="check-phone" options={{ href: null }} />
+      <Tabs.Screen name="check-results" options={{ href: null }} />
     </Tabs>
   );
 }
