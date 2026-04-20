@@ -161,3 +161,17 @@ export interface ThreatCheck {
   summary: string;
   created_at: string;
 }
+
+// Subscription
+export type SubscriptionTier = 'free' | 'premium';
+
+export interface SubscriptionStatus {
+  tier: SubscriptionTier;
+  expiresAt: string | null;
+  isPremium: boolean;
+}
+
+export interface GiftCodeRedeemResult {
+  success: boolean;
+  expiresAt: string;
+}

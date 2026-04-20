@@ -12,6 +12,7 @@ import sitesRoutes from './routes/sites.js';
 import checkRoutes from './routes/check.js';
 import userRoutes from './routes/user.js';
 import alertsRoutes from './routes/alerts.js';
+import subscriptionRoutes from './routes/subscription.js';
 import { startResourcePolling } from './jobs/resourcePolling.js';
 
 const app = express();
@@ -45,6 +46,7 @@ app.use('/api/v1/sites', sitesRoutes);
 app.use('/api/v1/check', checkRateLimit, checkRoutes);
 app.use('/api/v1/user', userRoutes);
 app.use('/api/v1/alerts', alertsRoutes);
+app.use('/api/v1/subscription', subscriptionRoutes);
 
 // Error handler
 app.use(errorHandler);

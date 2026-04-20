@@ -16,6 +16,10 @@ export const env = {
   phishTankApiKey: process.env.PHISHTANK_API_KEY || '',
   currentsApiKey: process.env.CURRENTS_API_KEY || '',
   googlePlacesApiKey: process.env.GOOGLE_PLACES_API_KEY || '',
+  // Subscriptions (Milestone 3+)
+  revenuecatWebhookSecret: process.env.REVENUECAT_WEBHOOK_SECRET || '',
+  stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
   // Voice & AI (Milestone 4+)
   openAiApiKey: process.env.OPENAI_API_KEY || '',
   anthropicApiKey: process.env.ANTHROPIC_API_KEY || '',

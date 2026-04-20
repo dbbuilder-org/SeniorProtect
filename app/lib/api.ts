@@ -1,4 +1,4 @@
-import type { CheckResult, TrustedSite, LocalSite, UserProfile, UserStats, ThreatCheck } from '@senior-protect/shared';
+import type { CheckResult, TrustedSite, LocalSite, UserProfile, UserStats, ThreatCheck, SubscriptionStatus, GiftCodeRedeemResult } from '@senior-protect/shared';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
 
@@ -145,6 +145,25 @@ class ApiClient {
 
   async getUserStats(): Promise<UserStats> {
     return this.fetch<UserStats>('/api/v1/user/statistics');
+  }
+
+  // Subscription
+  async getSubscriptionStatus(): Promise<SubscriptionStatus> {
+    return this.fetch<SubscriptionStatus>('/api/v1/subscription/status');
+  }
+
+  async redeemGiftCode(code: string): Promise<GiftCodeRedeemResult> {
+    return this.fetch<GiftCodeRedeemResult>('/api/v1/subscription/gift/redeem', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    });
+  }
+
+  async restoreSubscription(): Promise<SubscriptionStatus> {
+    return this.fetch<SubscriptionStatus>('/api/v1/subscription/restore', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
   }
 }
 
