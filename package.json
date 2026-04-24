@@ -13,6 +13,8 @@
     "build:server": "npm run build --workspace=server",
     "test:server": "npm run test --workspace=server",
     "db:migrate": "npm run migrate --workspace=server",
-    "db:seed": "npm run seed --workspace=server"
+    "db:seed": "npm run seed --workspace=server",
+    "legacy:seed-questions": "npx tsx server/src/db/seeds/legacyQuestionsSeed.ts",
+    "legacy:generate-audio": "npx tsx server/scripts/generateQuestionAudio.ts"
   }
 }

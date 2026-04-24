@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeText } from '../../components/ui/SafeText';
 import { BigButton } from '../../components/ui/BigButton';
 import { Input } from '../../components/ui/Input';
@@ -9,7 +9,8 @@ import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { api } from '../../lib/api';
 
 export default function CheckUrlScreen() {
-  const [url, setUrl] = useState('');
+  const { prefill } = useLocalSearchParams<{ prefill?: string }>();
+  const [url, setUrl] = useState(prefill || '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 

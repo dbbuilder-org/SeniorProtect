@@ -1,5 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, View } from 'react-native';
+import { useTextSize } from '../../contexts/TextSizeContext';
 
 const COLORS = {
   safe: { bg: '#E8F5E9', text: '#1B5E20', icon: '#2E7D32' },
@@ -55,8 +56,10 @@ export const BigButton: React.FC<BigButtonProps> = ({
     }
   };
 
+  const { scale } = useTextSize();
   const variantStyles = getVariantStyles();
   const isDisabled = disabled || loading;
+  const scaledFontSize = Math.round(20 * scale);
 
   return (
     <TouchableOpacity
@@ -81,7 +84,7 @@ export const BigButton: React.FC<BigButtonProps> = ({
       ) : (
         <View style={styles.content}>
           {icon && <View style={styles.iconContainer}>{icon}</View>}
-          <Text style={[styles.text, { color: variantStyles.textColor }]}>
+          <Text allowFontScaling={false} style={[styles.text, { color: variantStyles.textColor, fontSize: scaledFontSize }]}>
             {title}
           </Text>
         </View>

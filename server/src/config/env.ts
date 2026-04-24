@@ -29,6 +29,12 @@ export const env = {
   r2SecretAccessKey: process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY || '',
   r2Bucket: process.env.CLOUDFLARE_R2_BUCKET || '',
   r2PublicUrl: process.env.CLOUDFLARE_R2_PUBLIC_URL || '',
+  // SMS notifications via Twilio
+  twilioAccountSid: process.env.TWILIO_ACCOUNT_SID || '',
+  twilioAuthToken: process.env.TWILIO_AUTH_TOKEN || '',
+  twilioFromNumber: process.env.TWILIO_FROM_NUMBER || '',
+  // Error monitoring
+  sentryDsn: process.env.SENTRY_DSN || '',
 } as const;
 
 // Production guard: exit if required keys are missing

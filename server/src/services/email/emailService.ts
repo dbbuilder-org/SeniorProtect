@@ -45,6 +45,123 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<voi
   });
 }
 
+export async function sendFamilyNotificationEmail(
+  notifyEmail: string,
+  ownerName: string,
+  questionText: string,
+  previewText: string,
+  shareToken: string
+): Promise<void> {
+  const client = getResend();
+  if (!client) return;
+
+  const shareUrl = `https://seniorprotect-api.onrender.com/share/${shareToken}`;
+  const preview = previewText.slice(0, 120) + (previewText.length > 120 ? '...' : '');
+
+  await client.emails.send({
+    from: FROM_ADDRESS,
+    to: notifyEmail,
+    subject: `${ownerName || 'Someone'} just added a new memory to their story`,
+    html: `
+      <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #FAFAFA;">
+        <h1 style="color: #4A148C; font-size: 24px; margin-bottom: 4px;">${ownerName || 'Your loved one'} added a new memory</h1>
+        <p style="font-size: 16px; color: #757575; margin-top: 0; margin-bottom: 24px;">A question about their life</p>
+
+        <div style="background: #FFFFFF; border-radius: 12px; padding: 24px; border-left: 4px solid #7B1FA2; margin-bottom: 24px;">
+          <p style="font-size: 14px; color: #9E9E9E; font-style: italic; margin: 0 0 8px 0;">${questionText}</p>
+          <p style="font-size: 18px; color: #212121; line-height: 1.7; margin: 0;">"${preview}"</p>
+        </div>
+
+        <a href="${shareUrl}" style="display: inline-block; background: #7B1FA2; color: #FFFFFF; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-size: 16px; font-weight: bold;">
+          Read Their Full Story →
+        </a>
+
+        <p style="font-size: 13px; color: #9E9E9E; margin-top: 32px;">
+          This story was preserved with SeniorProtect — the app that protects seniors online and captures their life memories.
+        </p>
+      </div>
+    `,
+  });
+}
+
+export async function sendDailyReminderEmail(
+  email: string,
+  name: string,
+  questionText: string,
+  questionsAnswered: number
+): Promise<void> {
+  const client = getResend();
+  if (!client) return;
+
+  const firstName = name?.split(' ')[0] || 'Friend';
+  const milestone = questionsAnswered > 0
+    ? `<p style="font-size: 16px; color: #7B1FA2; margin: 0 0 20px 0;">
+        You've shared <strong>${questionsAnswered}</strong> memor${questionsAnswered === 1 ? 'y' : 'ies'} so far — keep going!
+       </p>`
+    : `<p style="font-size: 16px; color: #7B1FA2; margin: 0 0 20px 0;">
+        Your first memory is waiting to be written. It only takes a few minutes.
+       </p>`;
+
+  await client.emails.send({
+    from: FROM_ADDRESS,
+    to: email,
+    subject: `${firstName}, your daily memory question is waiting`,
+    html: `
+      <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #FAFAFA;">
+        <h1 style="color: #4A148C; font-size: 26px; margin-bottom: 4px;">Your Story, One Memory at a Time</h1>
+        <p style="font-size: 18px; color: #333; margin: 0 0 16px 0;">Hi ${firstName},</p>
+        ${milestone}
+        <div style="background: #FFFFFF; border-radius: 12px; padding: 24px; border-left: 4px solid #7B1FA2; margin-bottom: 24px;">
+          <p style="font-size: 14px; color: #9E9E9E; font-style: italic; margin: 0 0 8px 0;">Today's question:</p>
+          <p style="font-size: 20px; color: #212121; line-height: 1.5; margin: 0; font-weight: bold;">"${questionText}"</p>
+        </div>
+        <p style="font-size: 16px; color: #555; margin-bottom: 24px; line-height: 1.6;">
+          Open the SeniorProtect app and tap <strong>My Story</strong> to answer. You can speak your answer or type it — whatever feels natural.
+        </p>
+        <div style="text-align: center; margin: 32px 0;">
+          <span style="display: inline-block; background: #7B1FA2; color: #FFFFFF; padding: 16px 40px; border-radius: 10px; font-size: 18px; font-weight: bold;">
+            Open My Story →
+          </span>
+        </div>
+        <p style="font-size: 13px; color: #9E9E9E; margin-top: 32px; border-top: 1px solid #E0E0E0; padding-top: 16px;">
+          You're receiving this because you enabled daily reminders in SeniorProtect.
+          To turn them off, open the app → Settings → Notifications.
+        </p>
+      </div>
+    `,
+  });
+}
+
+export async function sendStreakEmail(
+  email: string,
+  name: string,
+  streakDays: number
+): Promise<void> {
+  const client = getResend();
+  if (!client) return;
+
+  const firstName = name?.split(' ')[0] || 'Friend';
+
+  await client.emails.send({
+    from: FROM_ADDRESS,
+    to: email,
+    subject: `${firstName}, you've answered for ${streakDays} days in a row!`,
+    html: `
+      <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #FAFAFA;">
+        <h1 style="color: #4A148C; font-size: 26px; margin-bottom: 4px;">🎉 ${streakDays}-Day Streak!</h1>
+        <p style="font-size: 18px; color: #333; margin: 0 0 16px 0;">Hi ${firstName},</p>
+        <p style="font-size: 18px; color: #333; line-height: 1.6; margin-bottom: 24px;">
+          You've shared a memory for <strong>${streakDays} days in a row</strong>. That's remarkable dedication to preserving your story.
+        </p>
+        <p style="font-size: 16px; color: #555; margin-bottom: 0; line-height: 1.6;">
+          Your family will treasure every word. Keep going — one question at a time.
+        </p>
+        <p style="font-size: 13px; color: #9E9E9E; margin-top: 32px;">— The SeniorProtect Team</p>
+      </div>
+    `,
+  });
+}
+
 export async function sendDangerAlertEmail(
   email: string,
   name: string,

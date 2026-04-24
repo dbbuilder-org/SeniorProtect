@@ -10,11 +10,14 @@ import { checkPhishTank } from './phishTank.js';
 import { calculateScore } from './scoringAlgorithm.js';
 import { generateThreeQuestions } from './threeQuestions.js';
 import { THREAT_LABELS } from '@senior-protect/shared';
+import { loadBehaviorProfile } from '../legacy/behaviorExtractor.js';
+import { detectImpersonation } from './impersonationDetector.js';
 
 export async function analyzeContent(
   contentType: ContentType,
   content: string,
-  metadata?: { sender?: string; subject?: string; source?: string }
+  metadata?: { sender?: string; subject?: string; source?: string },
+  userId?: string
 ): Promise<CheckResult> {
   // Hash content for caching and storage
   const contentHash = createHash('sha256').update(content).digest('hex');
@@ -27,7 +30,14 @@ export async function analyzeContent(
   }
 
   // Run analyzers in parallel
-  const signals = await runAnalyzers(contentType, content, metadata);
+  const [signals, behaviorProfile] = await Promise.all([
+    runAnalyzers(contentType, content, metadata),
+    userId ? loadBehaviorProfile(userId) : Promise.resolve(null),
+  ]);
+
+  // Impersonation detection (rule-based, uses cached profile — no AI call)
+  const impersonationSignals = detectImpersonation(content, behaviorProfile);
+  signals.push(...impersonationSignals);
 
   // Score
   const { threatLevel, score, confidence } = calculateScore(signals);

@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { query } from '../config/database.js';
 import { requireAuth } from '../middleware/auth.js';
+import { isStale, pollZipPrefix } from '../services/resources/localResourceAgent.js';
 
 const router = Router();
 
@@ -41,6 +42,37 @@ router.get('/search', async (req: Request, res: Response, next: NextFunction) =>
     sql += ' ORDER BY name';
     const result = await query(sql, params);
     res.json(result.rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/v1/sites/local?zip=XXXXX — returns local sites for zip prefix
+router.get('/local', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { zip } = req.query;
+
+    if (!zip || typeof zip !== 'string' || !/^\d{5}$/.test(zip)) {
+      res.status(400).json({ error: 'Valid 5-digit zip code required' });
+      return;
+    }
+
+    const prefix = zip.slice(0, 3);
+    const result = await query(
+      'SELECT id, name, domain, category, description, zip_prefix, address, phone, latitude, longitude, verified FROM local_sites WHERE zip_prefix = $1 ORDER BY category, name',
+      [prefix]
+    );
+
+    res.json(result.rows);
+
+    // Fire-and-forget: poll for fresh resources if stale
+    isStale(prefix).then((stale) => {
+      if (stale) {
+        pollZipPrefix(prefix, zip).catch((err) =>
+          console.error(`[sites] Background poll failed for ${prefix}:`, err)
+        );
+      }
+    }).catch(() => {});
   } catch (err) {
     next(err);
   }

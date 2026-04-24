@@ -21,7 +21,7 @@ const router = Router();
 router.post('/email', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const input = checkEmailSchema.parse(req.body);
-    const result = await analyzeContent(ContentType.Email, input.content, input.metadata);
+    const result = await analyzeContent(ContentType.Email, input.content, input.metadata, req.userId);
     await storeCheck(req.userId!, result);
     notifyIfDanger(req, result, 'email');
     res.json(result);
@@ -33,7 +33,7 @@ router.post('/email', requireAuth, async (req: Request, res: Response, next: Nex
 router.post('/text', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const input = checkTextSchema.parse(req.body);
-    const result = await analyzeContent(ContentType.Text, input.content, input.metadata);
+    const result = await analyzeContent(ContentType.Text, input.content, input.metadata, req.userId);
     await storeCheck(req.userId!, result);
     notifyIfDanger(req, result, 'text message');
     res.json(result);
@@ -45,7 +45,7 @@ router.post('/text', requireAuth, async (req: Request, res: Response, next: Next
 router.post('/url', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const input = checkUrlSchema.parse(req.body);
-    const result = await analyzeContent(ContentType.Url, input.content, input.metadata);
+    const result = await analyzeContent(ContentType.Url, input.content, input.metadata, req.userId);
     await storeCheck(req.userId!, result);
     notifyIfDanger(req, result, 'URL');
     res.json(result);

@@ -14,10 +14,12 @@ interface CheckFormProps {
   placeholder: string;
   senderField?: boolean;
   subjectField?: boolean;
+  /** Pre-fill the content field (e.g. from voice input) */
+  initialContent?: string;
 }
 
-export function CheckForm({ type, title, placeholder, senderField = false, subjectField = false }: CheckFormProps) {
-  const [content, setContent] = useState('');
+export function CheckForm({ type, title, placeholder, senderField = false, subjectField = false, initialContent = '' }: CheckFormProps) {
+  const [content, setContent] = useState(initialContent);
   const [sender, setSender] = useState('');
   const [subject, setSubject] = useState('');
   const [loading, setLoading] = useState(false);

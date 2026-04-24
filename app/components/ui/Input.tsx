@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, TextInput, StyleSheet, KeyboardTypeOptions } from 'react-native';
 import { SafeText } from './SafeText';
+import { useTextSize } from '../../contexts/TextSizeContext';
 
 const COLORS = {
   danger: { bg: '#FFEBEE', text: '#B71C1C', icon: '#C62828' },
@@ -35,12 +36,16 @@ export const Input: React.FC<InputProps> = ({
   autoCapitalize = 'sentences',
   keyboardType = 'default',
 }) => {
+  const { scale } = useTextSize();
+  const scaledFontSize = Math.round(18 * scale);
+
   return (
     <View style={[styles.container, style]}>
       <SafeText variant="body" style={styles.label}>
         {label}
       </SafeText>
       <TextInput
+        allowFontScaling={false}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -53,6 +58,7 @@ export const Input: React.FC<InputProps> = ({
         accessibilityHint={placeholder}
         style={[
           styles.input,
+          { fontSize: scaledFontSize },
           multiline && styles.multiline,
           error && styles.inputError,
         ]}

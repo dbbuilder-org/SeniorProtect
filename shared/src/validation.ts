@@ -128,6 +128,38 @@ export const localSiteSchema = z.object({
   verified: z.boolean(),
 });
 
+// Gift code redemption
+export const redeemGiftCodeSchema = z.object({
+  code: z.string().min(1, 'Gift code is required').max(32),
+});
+
+// Legacy response creation
+export const createLegacyResponseSchema = z.object({
+  questionId: z.number().int().positive(),
+  responseText: z.string().min(1).max(10000).optional(),
+  audioDurationSeconds: z.number().int().min(1).optional(),
+  isPrivate: z.boolean().optional(),
+}).refine(
+  (d) => d.responseText !== undefined || d.audioDurationSeconds !== undefined,
+  { message: 'Either responseText or audioDurationSeconds is required' }
+);
+
+// Legacy response update
+export const updateLegacyResponseSchema = z.object({
+  responseText: z.string().min(1).max(10000).optional(),
+  isPrivate: z.boolean().optional(),
+}).refine(
+  (d) => d.responseText !== undefined || d.isPrivate !== undefined,
+  { message: 'At least one field is required' }
+);
+
+// Share token creation
+export const createShareTokenSchema = z.object({
+  label: z.string().max(100).optional(),
+  notifyEmail: z.string().email().optional(),
+  expiresInDays: z.number().int().min(1).max(365).optional(),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RefreshInput = z.infer<typeof refreshSchema>;
@@ -137,3 +169,7 @@ export type CheckUrlInput = z.infer<typeof checkUrlSchema>;
 export type CheckPhoneInput = z.infer<typeof checkPhoneSchema>;
 export type CreateTrustedSiteInput = z.infer<typeof createTrustedSiteSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+export type RedeemGiftCodeInput = z.infer<typeof redeemGiftCodeSchema>;
+export type CreateLegacyResponseInput = z.infer<typeof createLegacyResponseSchema>;
+export type UpdateLegacyResponseInput = z.infer<typeof updateLegacyResponseSchema>;
+export type CreateShareTokenInput = z.infer<typeof createShareTokenSchema>;
