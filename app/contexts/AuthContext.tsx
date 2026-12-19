@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useCallback, useRef } from 'react';
 import { useAuth as useClerkAuth, useUser } from '@clerk/clerk-expo';
 import { setTokenGetter } from '../lib/api';
+import { registerForPushNotifications } from '../lib/pushNotifications';
 
 interface User {
   id: string;
@@ -25,11 +26,20 @@ const AuthContext = createContext<AuthContextType>({
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { isLoaded, isSignedIn, getToken, signOut } = useClerkAuth();
   const { user: clerkUser } = useUser();
+  const pushRegistered = useRef(false);
 
   // Wire Clerk's getToken into the API client
   useEffect(() => {
     setTokenGetter(getToken);
   }, [getToken]);
+
+  // Register for push notifications once after sign-in
+  useEffect(() => {
+    if (isLoaded && isSignedIn && !pushRegistered.current) {
+      pushRegistered.current = true;
+      registerForPushNotifications().catch(() => {});
+    }
+  }, [isLoaded, isSignedIn]);
 
   const user: User | null =
     isLoaded && isSignedIn && clerkUser

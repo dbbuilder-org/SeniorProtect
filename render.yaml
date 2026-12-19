@@ -6,9 +6,12 @@ services:
     name: seniorprotect-api
     runtime: node
     region: oregon
-    plan: free
+    plan: starter  # Free plan has 512MB RAM — starter (512MB, no sleep) recommended for production
     buildCommand: npm install --legacy-peer-deps && npm run build:shared && npm run build:server && cp -r server/src/db/migrations server/dist/db/migrations
-    startCommand: node server/dist/db/migrate.js && node server/dist/db/seed.js && node server/dist/index.js
+    startCommand: node server/dist/db/migrate.js && node server/dist/index.js
+    # Note: seed.js intentionally excluded — production data must not be overwritten
+    healthCheckPath: /health
+    autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
@@ -19,21 +22,55 @@ services:
           name: seniorprotect-db
           property: connectionString
       - key: REDIS_URL
-        sync: false  # Create Redis manually in Render dashboard, paste connection string here
+        sync: false  # Create Redis manually in Render dashboard → paste connection string here
+      - key: CORS_ORIGIN
+        value: "https://seniorprotect-api.onrender.com"  # Lock down in production
+
+      # Auth
       - key: CLERK_SECRET_KEY
         sync: false
       - key: CLERK_PUBLISHABLE_KEY
         sync: false
+
+      # Email
       - key: RESEND_API_KEY
         sync: false
-      - key: CORS_ORIGIN
-        value: "*"
+
+      # Threat detection APIs
       - key: GOOGLE_SAFE_BROWSING_API_KEY
         sync: false
       - key: PHISHTANK_API_KEY
         sync: false
-    healthCheckPath: /health
-    autoDeploy: true
+      - key: CURRENTS_API_KEY
+        sync: false
+      - key: GOOGLE_PLACES_API_KEY
+        sync: false
+
+      # AI / Voice
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+
+      # Subscriptions
+      - key: REVENUECAT_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+
+      # SMS notifications (optional)
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+
+      # Error monitoring (optional)
+      - key: SENTRY_DSN
+        sync: false
 
 databases:
   - name: seniorprotect-db
@@ -42,5 +79,5 @@ databases:
     databaseName: seniorprotect
     postgresMajorVersion: "15"
 
-  # Redis: create manually in Render dashboard (not supported in render.yaml)
-  # Then set REDIS_URL env var on the web service
+  # Redis: create manually in Render dashboard (type: Redis, free plan)
+  # Then set REDIS_URL env var on the web service to the internal Redis URL

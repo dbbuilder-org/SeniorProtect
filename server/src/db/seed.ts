@@ -74,6 +74,33 @@ const trustedSites = [
   { name: 'Amtrak', domain: 'amtrak.com', category: 'transportation', description: 'Amtrak passenger rail service' },
 ];
 
+const localSites = [
+  // Boston metro (021)
+  { name: 'Mass.gov', domain: 'mass.gov', category: 'government', description: 'Massachusetts state government portal', zip_prefix: '021' },
+  { name: 'Boston Senior Services', domain: 'boston.gov/departments/elderly-commission', category: 'government', description: 'City of Boston Elderly Commission', zip_prefix: '021' },
+  { name: 'Mass General Brigham', domain: 'massgeneralbrigham.org', category: 'healthcare', description: 'Mass General Brigham health system', zip_prefix: '021' },
+
+  // Manhattan (100)
+  { name: 'NYC.gov', domain: 'nyc.gov', category: 'government', description: 'New York City government portal', zip_prefix: '100' },
+  { name: 'NYC Aging', domain: 'nyc.gov/aging', category: 'government', description: 'NYC Department for the Aging', zip_prefix: '100' },
+  { name: 'Mount Sinai', domain: 'mountsinai.org', category: 'healthcare', description: 'Mount Sinai Health System', zip_prefix: '100' },
+
+  // Chicago (606)
+  { name: 'Illinois.gov', domain: 'illinois.gov', category: 'government', description: 'Illinois state government portal', zip_prefix: '606' },
+  { name: 'Chicago Senior Services', domain: 'chicago.gov/city/en/depts/fss.html', category: 'government', description: 'Chicago Family & Support Services', zip_prefix: '606' },
+  { name: 'Rush University Medical', domain: 'rush.edu', category: 'healthcare', description: 'Rush University Medical Center', zip_prefix: '606' },
+
+  // Los Angeles (900)
+  { name: 'California.gov', domain: 'ca.gov', category: 'government', description: 'California state government portal', zip_prefix: '900' },
+  { name: 'LA County Aging', domain: 'aging.lacounty.gov', category: 'government', description: 'LA County Aging & Disabilities', zip_prefix: '900' },
+  { name: 'Cedars-Sinai', domain: 'cedars-sinai.org', category: 'healthcare', description: 'Cedars-Sinai Medical Center', zip_prefix: '900' },
+
+  // Miami (331)
+  { name: 'MyFlorida.com', domain: 'myflorida.com', category: 'government', description: 'Florida state government portal', zip_prefix: '331' },
+  { name: 'Alliance for Aging', domain: 'allianceforaging.org', category: 'government', description: 'Alliance for Aging — South Florida', zip_prefix: '331' },
+  { name: 'Baptist Health', domain: 'baptisthealth.net', category: 'healthcare', description: 'Baptist Health South Florida', zip_prefix: '331' },
+];
+
 async function seed() {
   console.log('Seeding database...');
 
@@ -88,6 +115,25 @@ async function seed() {
       );
     }
     console.log(`Seeded ${trustedSites.length} trusted sites`);
+
+    // Seed local sites (only if table exists)
+    try {
+      for (const site of localSites) {
+        await pool.query(
+          `INSERT INTO local_sites (name, domain, category, description, zip_prefix)
+           VALUES ($1, $2, $3, $4, $5)
+           ON CONFLICT DO NOTHING`,
+          [site.name, site.domain, site.category, site.description, site.zip_prefix]
+        );
+      }
+      console.log(`Seeded ${localSites.length} local sites`);
+    } catch (err: any) {
+      if (err.code === '42P01') {
+        console.log('local_sites table not found — run migrations first');
+      } else {
+        throw err;
+      }
+    }
 
     console.log('Seeding complete');
   } catch (err) {

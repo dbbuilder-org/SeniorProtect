@@ -17,6 +17,8 @@ app/dist/
 
 # Server
 server/dist/
+# Generated TTS audio — run npm run legacy:generate-audio to recreate
+server/audio/questions/*.mp3
 
 # IDE
 .vscode/

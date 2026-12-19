@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text as RNText, StyleSheet, TextStyle } from 'react-native';
+import { useTextSize } from '../../contexts/TextSizeContext';
 
 const TYPOGRAPHY = {
   body: 18,
@@ -30,13 +31,13 @@ export const SafeText: React.FC<SafeTextProps> = ({
   style,
   align = 'left',
 }) => {
-  const getFontSize = () => TYPOGRAPHY[variant];
-  const getLineHeight = () => getFontSize() * 1.5;
+  const { scale } = useTextSize();
+
+  const baseFontSize = TYPOGRAPHY[variant];
+  const fontSize = Math.round(baseFontSize * scale);
+  const lineHeight = Math.round(fontSize * 1.5);
 
   const getVariantStyles = (): TextStyle => {
-    const fontSize = getFontSize();
-    const lineHeight = getLineHeight();
-
     switch (variant) {
       case 'h1':
         return { fontSize, lineHeight, fontWeight: '700' };
@@ -58,6 +59,7 @@ export const SafeText: React.FC<SafeTextProps> = ({
 
   return (
     <RNText
+      allowFontScaling={false}
       accessibilityRole="text"
       style={[
         styles.text,

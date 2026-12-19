@@ -3,6 +3,8 @@ import { StatusBar } from 'expo-status-bar';
 import { ClerkProvider, ClerkLoaded } from '@clerk/clerk-expo';
 import { tokenCache } from '@clerk/clerk-expo/token-cache';
 import { AuthProvider } from '../contexts/AuthContext';
+import { TextSizeProvider } from '../contexts/TextSizeContext';
+import { SubscriptionProvider } from '../contexts/SubscriptionContext';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
@@ -17,15 +19,19 @@ export default function RootLayout() {
       <ClerkLoaded>
         <SafeAreaProvider>
           <AuthProvider>
-            <StatusBar style="dark" />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: '#FFFFFF' },
-              }}
-            >
-              <Stack.Screen name="(tabs)" />
-            </Stack>
+            <SubscriptionProvider>
+            <TextSizeProvider>
+              <StatusBar style="dark" />
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: '#FFFFFF' },
+                }}
+              >
+                <Stack.Screen name="(tabs)" />
+              </Stack>
+            </TextSizeProvider>
+            </SubscriptionProvider>
           </AuthProvider>
         </SafeAreaProvider>
       </ClerkLoaded>
